@@ -1,17 +1,15 @@
-/** 公开广告展示组件：左侧推荐轮播，右侧可展开的文字广告，供首页和仪表盘复用。 */
+/** 公开首页广告组件，展示推荐轮播和可展开的文字广告。 */
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronDown, ChevronUp, ExternalLink, Loader2 } from 'lucide-react'
-import type { AdvertisementPlacement, PublicAdsResponse } from '@/api/advertisements'
+import type { PublicAdsResponse } from '@/api/advertisements'
 import { RefreshButton } from './RefreshButton'
 
 interface PublicAdvertisementsProps {
-  placement: AdvertisementPlacement
   adsData: PublicAdsResponse
   adsLoading: boolean
   adsError: string
   loadAds: () => Promise<void>
-  onRefresh?: () => void
 }
 
 /** 仅允许 HTTP(S) 或相对地址，防止广告链接和图片执行不可信协议。 */
@@ -41,14 +39,12 @@ function AdsLoading() {
 }
 
 /** 展示实际公开广告，并支持轮播选择、文字展开及失败后重试。 */
-export function PublicAdvertisements({ placement, adsData, adsLoading, adsError, loadAds, onRefresh }: PublicAdvertisementsProps) {
+export function PublicAdvertisements({ adsData, adsLoading, adsError, loadAds }: PublicAdvertisementsProps) {
   const [carouselIndex, setCarouselIndex] = useState(0)
   const [expandedTextAds, setExpandedTextAds] = useState<Set<string>>(new Set())
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null)
   const currentAd = adsData.carousel[carouselIndex] || adsData.carousel[0]
   const currentImageUrl = getAdUrl(currentAd?.image_url || null)
-  const carouselHeightClass = placement === 'home' ? 'h-80 sm:h-[30rem]' : 'h-48 sm:h-56'
-  const textAdsHeightClass = placement === 'home' ? 'h-80 sm:h-[30rem]' : 'max-h-48 sm:max-h-56'
 
   useEffect(() => {
     setCarouselIndex(0)
@@ -76,23 +72,17 @@ export function PublicAdvertisements({ placement, adsData, adsLoading, adsError,
 
   return (
     <div className="space-y-3" aria-busy={adsLoading}>
-      {onRefresh && (
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="vben-card-title">广告</h2>
-          <RefreshButton label="刷新广告" loading={adsLoading} onRefresh={onRefresh} />
-        </div>
-      )}
       {adsError && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400" role="alert">
           <span className="min-w-0 break-words">{adsError}</span>
-          {!onRefresh && <RefreshButton label="重新加载" loading={adsLoading} onRefresh={() => void loadAds()} />}
+          <RefreshButton label="重新加载" loading={adsLoading} onRefresh={() => void loadAds()} />
         </div>
       )}
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }} className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section className="vben-card min-w-0" aria-label="推荐广告">
           <div className="vben-card-header"><h2 className="vben-card-title">推荐广告</h2></div>
           <div className="vben-card-body !p-0">
-            <div className={`relative ${carouselHeightClass} overflow-hidden rounded-b-lg bg-slate-100 dark:bg-slate-800`}>
+            <div className="relative h-80 overflow-hidden rounded-b-lg bg-slate-100 dark:bg-slate-800 sm:h-[30rem]">
               {adsLoading && <AdsLoading />}
               {currentAd ? (
                 <AnimatePresence mode="wait">
@@ -139,7 +129,7 @@ export function PublicAdvertisements({ placement, adsData, adsLoading, adsError,
           <div className="vben-card-header"><h2 className="vben-card-title">文字广告</h2></div>
           <div className="vben-card-body relative">
             {adsLoading && <AdsLoading />}
-            <div className={`${textAdsHeightClass} space-y-2 overflow-y-auto`}>
+            <div className="h-80 space-y-2 overflow-y-auto sm:h-[30rem]">
               {adsData.text.length > 0 ? adsData.text.map((ad) => {
                 const identity = getAdIdentity(ad)
                 const expanded = expandedTextAds.has(identity)

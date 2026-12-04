@@ -11,7 +11,6 @@ import type { ApiResponse } from '@/types'
 const PREFIX = '/api/v1/advertisements'
 
 export type AdvertisementType = 'carousel' | 'text' | 'home_carousel' | 'home_text'
-export type AdvertisementPlacement = 'dashboard' | 'home'
 export interface AdvertisementTypeOption {
   value: AdvertisementType
   label: string
@@ -51,11 +50,11 @@ export interface PublicAdsResponse {
   text: Advertisement[]
 }
 
-// ==================== 公开接口（首页与仪表盘展示） ====================
+// ==================== 公开首页 ====================
 
-/** 获取已复核的广告（公开接口） */
-export const getPublicAds = async (placement: AdvertisementPlacement = 'dashboard'): Promise<ApiResponse & { data?: PublicAdsResponse }> => {
-  return get(`${PREFIX}/public`, { params: { placement } })
+/** 获取公开首页已复核的广告。 */
+export const getHomeAds = (): Promise<ApiResponse & { data?: PublicAdsResponse }> => {
+  return get(`${PREFIX}/public`, { params: { placement: 'home' } })
 }
 
 /** 从后端数据字典读取类型中文名称和费用设置键。 */
