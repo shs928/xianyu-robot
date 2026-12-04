@@ -1,4 +1,4 @@
-/** 在公开首页广告下方展示与「关于」页面相同的联系方式和二维码。 */
+/** 展示与「关于」页面相同的联系方式和二维码。 */
 import { useEffect, useState } from 'react'
 import { Gift, Loader2, MessageCircle, Users, X } from 'lucide-react'
 import { getQrcodeUrl } from '@/api/settings'

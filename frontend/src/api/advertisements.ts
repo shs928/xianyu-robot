@@ -45,18 +45,6 @@ export interface AdListResponse {
   page_size: number
 }
 
-export interface PublicAdsResponse {
-  carousel: Advertisement[]
-  text: Advertisement[]
-}
-
-// ==================== 公开首页 ====================
-
-/** 获取公开首页已复核的广告。 */
-export const getHomeAds = (): Promise<ApiResponse & { data?: PublicAdsResponse }> => {
-  return get(`${PREFIX}/public`, { params: { placement: 'home' } })
-}
-
 /** 从后端数据字典读取类型中文名称和费用设置键。 */
 export const getAdvertisementTypes = (): Promise<ApiResponse<AdvertisementTypeOption[]>> => get(`${PREFIX}/types`)
 

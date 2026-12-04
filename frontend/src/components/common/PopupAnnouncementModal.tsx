@@ -2,10 +2,8 @@
  * 登录弹窗公告组件
  *
  * 功能：
- * 1. 用户每次登录后弹窗展示启用中的公告
- * 2. 样式参照仪表盘「文字广告」模块（标题可跳转 + 内容展示）
- * 3. 同一登录会话内仅弹一次（sessionStorage 标记），重新登录后再次弹出
- * 4. 仅可通过「关闭」按钮关闭，禁止点击遮罩关闭
+ * 1. 用户登录后展示已启用的本站公告
+ * 2. 同一登录会话内仅弹一次，重新登录后再次弹出
  */
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -13,7 +11,7 @@ import { Megaphone, ExternalLink, X } from 'lucide-react'
 import { getPublicPopupAnnouncements, type PopupAnnouncement } from '@/api/popupAnnouncements'
 import { useAuthStore } from '@/store/authStore'
 
-// 同一登录会话内的弹窗展示标记；登录时（authStore.setAuth）会清除该标记
+// 登录成功时清除同一会话的弹窗展示标记。
 export const POPUP_ANNOUNCEMENT_SHOWN_KEY = 'popup_announcement_shown'
 
 export function PopupAnnouncementModal() {
@@ -30,10 +28,12 @@ export function PopupAnnouncementModal() {
     const load = async () => {
       try {
         const result = await getPublicPopupAnnouncements()
+        if (cancelled) return
         // 无论是否有公告，本次会话都标记为已处理，避免重复拉取
         sessionStorage.setItem(POPUP_ANNOUNCEMENT_SHOWN_KEY, '1')
-        if (!cancelled && result.success && result.data && result.data.items.length > 0) {
-          setItems(result.data.items)
+        const localItems = result.success ? result.data?.items.filter((item) => item.source !== 'remote') : undefined
+        if (localItems?.length) {
+          setItems(localItems)
           setVisible(true)
         }
       } catch {
@@ -82,7 +82,7 @@ export function PopupAnnouncementModal() {
               </button>
             </div>
 
-            {/* 公告列表（样式参照仪表盘「文字广告」模块） */}
+            {/* 公告列表 */}
             <div className="px-5 py-4 space-y-2 max-h-[60vh] overflow-y-auto">
               {items.map((item) => (
                 <div
@@ -97,17 +97,11 @@ export function PopupAnnouncementModal() {
                         rel="noopener noreferrer"
                         className="flex-1 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
                       >
-                        {item.source === 'remote' && (
-                          <span className="flex-shrink-0 px-1.5 py-0.5 text-[10px] leading-none rounded bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300">官方</span>
-                        )}
                         {item.title}
                         <ExternalLink className="w-3 h-3 flex-shrink-0" />
                       </a>
                     ) : (
                       <span className="flex-1 text-sm font-medium text-slate-900 dark:text-slate-100 flex items-center gap-1">
-                        {item.source === 'remote' && (
-                          <span className="flex-shrink-0 px-1.5 py-0.5 text-[10px] leading-none rounded bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300">官方</span>
-                        )}
                         {item.title}
                       </span>
                     )}

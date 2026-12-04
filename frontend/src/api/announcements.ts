@@ -29,7 +29,7 @@ export interface AnnouncementListResponse {
   page_size: number
 }
 
-/** 获取系统顶部公告（公开接口，本地 + 远程官方合并） */
+/** 获取本站系统顶部公告。 */
 export const getPublicAnnouncements = async (): Promise<ApiResponse & { data?: { items: Announcement[] } }> => {
   return get(`${PREFIX}/public`)
 }

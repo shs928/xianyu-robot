@@ -10,7 +10,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.services.advertisement_db import retry_ad_read
 from app.services.advertisement_orders import payment_locked_ids, unsettled_payment_ids
-from app.services.remote_content_service import fetch_remote_public_ads, is_remote_fetch_request
 from common.models.advertisement import Advertisement, AdStatus, AdType
 from common.models.data_dictionary import XYDataDictionary
 from common.models.system_setting import SystemSetting
@@ -75,8 +74,8 @@ class AdvertisementService:
         }
 
     @retry_ad_read
-    async def get_public(self, placement: str, user_agent: str | None) -> ApiResponse:
-        """仅查询指定位置已复核、未删除且未过期的广告，再合并相同位置的官方广告。"""
+    async def get_public(self, placement: str) -> ApiResponse:
+        """查询指定位置已复核、未删除且未过期的本站广告。"""
         try:
             carousel_type, text_type = get_placement_types(placement)
         except ValueError as exc:
@@ -88,15 +87,9 @@ class AdvertisementService:
         ).order_by(desc(Advertisement.created_at)))).scalars().all()
         labels = await self._labels()
         groups: dict[str, list[dict]] = {"carousel": [], "text": []}
-        dedup_keys = set()
         for ad in ads:
             group = "carousel" if ad.ad_type == carousel_type else "text"
             groups[group].append(self.serialize(ad, labels))
-            dedup_keys.add((ad.title, ad.link))
-        if not is_remote_fetch_request(user_agent):
-            remote = await fetch_remote_public_ads(local_dedup_keys=dedup_keys, placement=placement)
-            for group in groups:
-                groups[group].extend(remote.get(group, []))
         logger.info("公开广告查询完成：placement={} carousel={} text={}", placement, len(groups["carousel"]), len(groups["text"]))
         return ApiResponse(success=True, data=groups)
 

@@ -1,7 +1,7 @@
 """广告公开展示、类型字典、管理、申请及付款接口，业务统一交给服务层。"""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Header, Query
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_active_user, get_current_admin_user, get_current_user, get_db_session
@@ -14,10 +14,12 @@ router = APIRouter(tags=["advertisements"])
 
 
 @router.get("/public", response_model=ApiResponse)
-async def get_public_ads(placement: str = "dashboard", user_agent: str | None = Header(default=None),
-    db: AsyncSession = Depends(get_db_session)) -> ApiResponse:
-    """按首页或仪表盘位置返回已复核广告。"""
-    return await AdvertisementService(db).get_public(placement, user_agent)
+async def get_public_ads(
+    placement: str = "dashboard",
+    db: AsyncSession = Depends(get_db_session),
+) -> ApiResponse:
+    """按位置返回本站已复核且未过期的广告。"""
+    return await AdvertisementService(db).get_public(placement)
 
 
 @router.get("/types", response_model=ApiResponse)
